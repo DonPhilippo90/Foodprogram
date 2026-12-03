@@ -31,3 +31,13 @@ Die Seite muss über https laufen (das ist bei allen drei der Fall).
 - Wenn du ein Rezept löschst oder abhakst, kommt das bei den anderen beim nächsten Sync an (beim Start, nach Änderungen und über den Sync-Button).
 - "Nährwerte schätzen" nutzt eingebaute Durchschnittswerte, bei unbekannten Zutaten die Datenbank Open Food Facts. Das sind Schätzungen. Bitte prüfen.
 - Datei-Sicherung (Teilen/Einlesen) funktioniert weiterhin als zusätzliche Sicherung, z. B. in Google Drive.
+
+## Neu in dieser Version
+- **Minibilder:** Beim Anlegen oder Bearbeiten eines Gerichts gibt es 50 Bilder zur Auswahl. "Auto" wählt weiterhin passend zum Namen.
+- **Einkaufswagen:** Jede Zutat hat die Buttons "Im Wagen" (gelb) und "Schon da" (grün), rot heißt "fehlt noch". "Einkauf abschließen" verschiebt alles aus dem Wagen nach "Schon da". Der Wagen wird mit synchronisiert.
+- **40 Standardgerichte** aus rezepte_claude_code.md (Kategorien Frühstück, Mittag/Abendessen, Meal Prep). Sie werden einmalig ergänzt, bestehende Rezepte bleiben unverändert. Gelöschte Gerichte kommen nicht zurück.
+- Neue Felder pro Rezept: Kategorie, Dauer, Tags. In der Rezeptliste gibt es einen Kategorie-Filter.
+- Nährwerte aus der Datei sind unverändert übernommen (pro Portion × Portionenzahl). Fehlt ein Wert, bleibt er leer und kann mit "Nährwerte schätzen" berechnet werden.
+- Zutaten wie "2–3 EL", "Sauce: 4 Knoblauchzehen" oder "(ca. 35 g)" werden für die Einkaufsliste besser erkannt. Zeilen mit "optional" kommen nicht auf die Liste.
+
+Zum Aktualisieren: nur die index.html und die sw.js ersetzen (beim Hochladen auf deinen Hoster). Die Datenbank bleibt unverändert, die SQL-Datei muss nicht erneut ausgeführt werden.
