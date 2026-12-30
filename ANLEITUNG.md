@@ -41,3 +41,12 @@ Die Seite muss über https laufen (das ist bei allen drei der Fall).
 - Zutaten wie "2–3 EL", "Sauce: 4 Knoblauchzehen" oder "(ca. 35 g)" werden für die Einkaufsliste besser erkannt. Zeilen mit "optional" kommen nicht auf die Liste.
 
 Zum Aktualisieren: nur die index.html und die sw.js ersetzen (beim Hochladen auf deinen Hoster). Die Datenbank bleibt unverändert, die SQL-Datei muss nicht erneut ausgeführt werden.
+
+## Korrekturen
+- Der Filter "Meal Prep" zeigt nur noch Gerichte der Kategorie Meal Prep (17), ebenso die anderen Filter.
+- "Nährwerte schätzen" steht jetzt direkt unter den Nährwert-Feldern im Bearbeiten-Formular und zusätzlich in der Detailansicht eines Gerichts ("Fehlende Nährwerte schätzen", wenn Werte fehlen). Dort wird das Ergebnis sofort gespeichert.
+
+## Drei neue Basisrezepte und Links
+- Neu bei den Standardgerichten: DailyBallaststoffe (Meal Prep), Zucchini-Ei-Omelett mit Käse und Buchweizen-Crepe mit Ei+Käse (beide Frühstück). Sie werden einmalig ergänzt, auch bei bestehenden Daten.
+- Jedes Rezept hat jetzt ein Feld "Link zum Original" (Bearbeiten-Formular). In der Detailansicht erscheint ein Button, der den Link in einem neuen Tab bzw. in der Instagram-App öffnet. Auf der Rezeptkarte steht bei Instagram-Links ein Chip "📷 Insta".
+- Hinterlegt sind bisher: Reel zu H004 (aus der Markdown-Datei) sowie Instagram-Profile bei drei Rezepten (One-Pot, Pizza, Börek) und bei DailyBallaststoffe. Die Profile habe ich aus deinen Screenshots abgelesen, bitte prüfen und bei Bedarf durch den genauen Reel-Link ersetzen.
