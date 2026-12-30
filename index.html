@@ -206,7 +206,7 @@ const svL=r=>r.svt=='unbekannt'?'Portionen unbekannt':(r.svt||r.servings)+' Port
 const chipsD=r=>[r.cat?`<span class="chip">${e(r.cat)}</span>`:'',`<span class="chip">${e(svL(r))}</span>`,per(r,'kcal')?`<span class="chip kc">${per(r,'kcal')} kcal/Port.</span>`:'',r.time?`<span class="chip">⏱ ${r.time} Min.</span>`:'',STL[r.st]?`<span class="chip">${STL[r.st]}</span>`:'',...(r.tags||[]).map(x=>`<span class="chip">${e(TAGL[x]||x)}</span>`)].join('');
 const cardChips=(r,k)=>(k?`<span class="chip kc">${Math.round(k)} kcal</span>`:'')+`<span class="chip">${r.svt=='unbekannt'?'? ':e(r.svt||r.servings)} Port.</span>`+(r.time?`<span class="chip">⏱ ${r.time} Min.</span>`:'')+(r.cat?`<span class="chip">${e(r.cat)}</span>`:'');
 const FC=['','Frühstück','Mittag/Abendessen','Meal Prep'];
-const fOkC=(r,c)=>!c||(c=='Meal Prep'?(r.cat=='Meal Prep'||(r.tags||[]).includes('meal_prep')):r.cat==c);
+const fOkC=(r,c)=>!c||r.cat==c;
 const fOk=r=>fOkC(r,S.fc);
 const fltBar=()=>`<div class="fl">${FC.map(c=>`<button class="${S.fc==c?'on':''}" onclick="S.fc='${c}';render()">${c||'Alle'} (${S.r.filter(x=>fOkC(x,c)).length})</button>`).join('')}</div>`;
 function pickIc(i){S.pick=i;document.querySelectorAll('.ep button').forEach(b=>b.classList.toggle('on',b.dataset.i===i))}
@@ -220,7 +220,7 @@ function vR(){
 if(S.sub&&S.sub.edit!==undefined)return vEdit();
 if(S.sub&&S.sub.id){const r=R(S.sub.id),le=lastEaten(r.id),np=nextPlanned(r.id);
 return `<button class="b g" style="margin-top:8px" onclick="back()">‹ ${S.from=='p'?'Zurück zum Plan':S.from=='n'?'Zurück zu Nährwerte':'Zurück'}</button><div class="hero"><div class="av">${emoR(r)}</div><div><h1>${e(r.name)}</h1><div class="chips">${chipsD(r)}</div></div></div>
-<div class="card">${macros(r)}<p class="mu">${le?'Zuletzt geplant: '+fmt(le)+' ('+ago(le)+')':'Noch nie geplant'}${np?'<br>Nächster Termin: '+fmt(np):''}</p></div>
+<div class="card">${macros(r)}${(!r.kcal||!r.carb||!r.fat||!r.prot)?`<button class="b g" id="estb" style="margin:6px 0" onclick="estSave('${r.id}')">Fehlende Nährwerte schätzen</button>`:''}<p class="mu">${le?'Zuletzt geplant: '+fmt(le)+' ('+ago(le)+')':'Noch nie geplant'}${np?'<br>Nächster Termin: '+fmt(np):''}</p></div>
 <div class="grid" style="align-items:start"><div class="card"><h3>Zutaten (für ${r.servings} Port.)</h3><ul>${r.ing.split('\n').filter(x=>x.trim()).map(x=>{const p=parseIng(x),u=p.u.toUpperCase();return '<li>'+e(x)+(u=='EL'||u=='TL'?' <span class="mu">('+spoonNote(p.n,u)+')</span>':'')+'</li>'}).join('')}</ul></div>
 <div class="card"><h3>Zubereitung</h3><ol>${r.steps.split('\n').filter(x=>x.trim()).map(x=>'<li>'+e(x)+'</li>').join('')}</ol>${r.notes?'<p class="mu">'+e(r.notes)+'</p>':''}${r.tags&&r.tags.length?'<p class="mu" style="font-size:12.5px">Tags: redaktionelle Einordnung, nicht analytisch geprüft.</p>':''}</div></div>
 <div class="card"><label>Im Kalender eintragen</label><input type="date" id="pd" value="${S.sel}"><button class="b" onclick="addLog('${r.id}')">📅 Einplanen</button></div>
@@ -232,9 +232,9 @@ function vEdit(){S.pick=((S.sub.edit&&R(S.sub.edit))||{}).ic||'';const r=S.sub.e
 const f=(id,l,v,t='number')=>`<label>${l}</label><input id="${id}" type="${t}" step="any" value="${e(v)}">`;
 return `<h1>${S.sub.edit?'Gericht bearbeiten':'Neues Gericht'}</h1><div class="card">${f('n','Name',r.name,'text')}${f('sv','Portionen (Gesamtmenge des Rezepts)',r.servings)}<label>Kategorie</label><select id="cat">${FC.map(c=>`<option value="${c}" ${(r.cat||'')==c?'selected':''}>${c||'– keine –'}</option>`).join('')}</select>${f('tm','Dauer in Minuten (optional)',r.time||'')}<label>Minibild</label><div class="ep">${EMOS.map(x=>`<button type="button" data-i="${x}" class="${S.pick==x?'on':''}" onclick="pickIc(this.dataset.i)">${x}</button>`).join('')}<button type="button" data-i="" class="au ${S.pick?'':'on'}" onclick="pickIc('')">Auto</button></div>
 <p class="mu">Nährwerte für das gesamte Gericht eingeben; pro Portion wird automatisch berechnet.</p>
-${f('k','Kalorien gesamt (kcal)',r.kcal)}${f('c','Kohlenhydrate gesamt (g)',r.carb)}${f('f','Fett gesamt (g)',r.fat)}${f('p','Eiweiß gesamt (g)',r.prot)}
+${f('k','Kalorien gesamt (kcal)',r.kcal)}${f('c','Kohlenhydrate gesamt (g)',r.carb)}${f('f','Fett gesamt (g)',r.fat)}${f('p','Eiweiß gesamt (g)',r.prot)}<button class="b g" id="est" onclick="est()">Nährwerte schätzen</button><p class="mu">Berechnet aus den Zutaten eine Schätzung für das ganze Gericht (eingebaute Referenzwerte, bei unbekannten Zutaten Open Food Facts) und trägt sie oben ein. Bitte kurz prüfen.</p>
 <label>Zutaten, eine pro Zeile, z. B. „150 g Quinoa“</label><textarea id="i">${e(r.ing)}</textarea>
-<button class="b g" id="est" onclick="est()">Nährwerte schätzen</button><p class="mu">Berechnet aus den Zutaten eine Schätzung für das ganze Gericht (eingebaute Referenzwerte, bei unbekannten Zutaten Open Food Facts) und trägt sie oben ein. Bitte kurz prüfen.</p>
+
 <label>Kochschritte, einer pro Zeile</label><textarea id="s">${e(r.steps)}</textarea>
 <label>Notizen</label><textarea id="no" style="min-height:60px">${e(r.notes)}</textarea>
 </div><div class="row"><button class="b" onclick="saveR('${S.sub.edit}')">Speichern</button><button class="b g" onclick="S.sub=null;render()">Abbrechen</button></div>`}
@@ -273,6 +273,15 @@ try{const{T,miss}=await estCalc(ing);$('#k').value=T[0];$('#c').value=T[1];$('#f
 toast('Geschätzt: ca. '+Math.round(T[0]/sv)+' kcal pro Portion.'+(miss.length?' Nicht erkannt: '+miss.join(', ')+'.':'')+' Bitte prüfen und speichern.')}
 catch(x){toast('Die Schätzung hat nicht geklappt.')}
 finally{b.disabled=false;b.textContent='Nährwerte schätzen'}}
+async function estSave(id){const r=R(id);if(!r)return;
+const go=async()=>{const b=$('#estb');if(b){b.disabled=true;b.textContent='Schätze …'}
+try{const{T,miss}=await estCalc(r.ing);if(!T[0]){toast('Keine Zutat mit Menge erkannt, Schätzung nicht möglich.');return}
+r.kcal=T[0];r.carb=T[1];r.fat=T[2];r.prot=T[3];
+if(!/geschätzt aus den Zutaten/.test(r.notes||''))r.notes=((r.notes||'')+' Nährwerte geschätzt aus den Zutaten (Durchschnittswerte, bitte prüfen).').trim();
+save();toast('Geschätzt: ca. '+Math.round(T[0]/r.servings)+' kcal pro Portion.'+(miss.length?' Nicht erkannt: '+miss.join(', ')+'.':''));render()}
+catch(x){toast('Die Schätzung hat nicht geklappt.')}
+finally{const b2=$('#estb');if(b2){b2.disabled=false;b2.textContent='Fehlende Nährwerte schätzen'}}};
+if(r.kcal||r.carb||r.fat||r.prot)ask('Die vorhandenen Nährwerte werden durch die Schätzung aus den Zutaten ersetzt. Fortfahren?','Schätzen','Abbrechen',go);else go()}
 function saveR(id){const g=x=>$('#'+x).value,n=x=>parseFloat(g(x))||0;
 if(!g('n').trim()){toast('Bitte einen Namen eingeben.');return}
 const old=id?R(id)||{}:{},sv=Math.max(1,n('sv')),o={...old,id:id||uid(),name:g('n').trim(),servings:sv,kcal:n('k'),carb:n('c'),fat:n('f'),prot:n('p'),ing:g('i'),steps:g('s'),notes:g('no'),ic:S.pick,cat:g('cat'),time:n('tm')};if(old.svt&&old.servings!==sv)delete o.svt;
